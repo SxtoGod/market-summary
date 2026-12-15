@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สรุปตลาดหุ้นและทอง</title>
+<meta name="description" content="หน้าสรุปตลาดหุ้นไทย หุ้นสหรัฐ และทองคำแบบรายวัน มีกราฟราคาหุ้นที่กดเลือกได้ทีละตัว ปุ่มเปิดกราฟสดบน TradingView หุ้นน่าซื้อวันนี้ ตารางผลงานหุ้นที่เคยแนะนำ เป้าหมายนักวิเคราะห์ ข่าวพร้อมเหตุผล และแหล่งอ้างอิง">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--mu:#64748b;--fa:#94a3b8;--ln:#e2e8f0;--ln2:#f1f5f9;--up:#15803d;--upb:#f0fdf4;--dn:#b91c1c;--dnb:#fef2f2;--ar:rgba(15,23,42,.05)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.7 Inter,"IBM Plex Sans Thai",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--ln);text-underline-offset:4px}
+a:hover{text-decoration-color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+p{margin:0}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}
+.mu{color:var(--mu)}
+.up{color:var(--up)}.dn{color:var(--dn)}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;background:rgba(248,250,252,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.bar .w{display:flex;align-items:center;gap:24px;min-height:60px}
+.brand{font-weight:700;font-size:16px;white-space:nowrap}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav::-webkit-scrollbar{display:none}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--mu);text-decoration:none;font-size:14px;white-space:nowrap}
+.nav a:hover{color:var(--ink);background:var(--card)}
+
+/* hero */
+.hero{padding:48px 0 32px}
+.asof{font-size:13px;color:var(--mu);margin-bottom:12px}
+.hero h1{font-size:clamp(24px,3.4vw,34px);max-width:28ch;font-weight:600}
+.disc{margin-top:16px;max-width:72ch;font-size:14px;color:var(--mu)}
+
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:24px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.kpi .l{font-size:13px;color:var(--mu)}
+.kpi .v{display:block;font-size:28px;font-weight:600;letter-spacing:-.02em;margin:6px 0 8px;line-height:1.2}
+.kpi .s{display:block;font-size:13px;color:var(--mu);margin-top:10px}
+.pill{display:inline-flex;align-items:center;font-size:13px;font-weight:500;padding:2px 8px;border-radius:6px;background:var(--ln2);color:var(--mu);white-space:nowrap}
+.pill.up{background:var(--upb);color:var(--up)}.pill.dn{background:var(--dnb);color:var(--dn)}
+
+/* collapsibles */
+details{margin-top:12px}
+details>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:500;color:var(--ink)}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--mu);border-bottom:1.5px solid var(--mu);transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+details[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+details .dbody{font-size:14px;color:var(--mu);padding:4px 0 4px}
+.kpi details{margin-top:4px}
+
+/* sections */
+section{padding:56px 0 0}
+.sh{margin-bottom:24px}
+.sh h2{font-size:22px}
+.sh p{margin-top:8px;color:var(--mu);max-width:72ch}
+h3.sub{font-size:16px;margin:32px 0 12px}
+h3.sub span{font-weight:400;color:var(--mu);font-size:14px}
+
+/* buttons */
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font:500 14px Inter,"IBM Plex Sans Thai",sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.dk{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.dk:hover{background:#1e293b}
+.src{font-size:13px;color:var(--mu)}
+.src a{margin-inline-end:12px;display:inline-block}
+
+/* chart */
+.chartc{padding:0;overflow:hidden}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:16px 24px;border-bottom:1px solid var(--ln);scrollbar-width:thin;align-items:center}
+.chips .g{font-size:13px;color:var(--fa);padding:0 6px 0 10px;white-space:nowrap}
+.chips .g:first-child{padding-left:0}
+.chip{min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid transparent;background:none;color:var(--mu);font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.chip:hover{color:var(--ink);background:var(--bg)}
+.chip[aria-pressed="true"]{color:var(--ink);border-color:var(--ln);background:var(--bg);font-weight:600}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px}
+.cmain{padding:24px 24px 16px;min-width:0}
+.chd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+.cn .sym{font-size:14px;font-weight:600}
+.cn .nm{font-size:13px;color:var(--mu);margin-inline-start:8px}
+.cn .px{display:block;font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin-top:4px}
+.cn .chg{font-size:14px;margin-top:4px}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:8px;padding:3px}
+.rb{min-height:38px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--mu);font:500 13px Inter,"IBM Plex Sans Thai",sans-serif;cursor:pointer}
+.rb[aria-pressed="true"]{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ln)}
+#svg{display:block;width:100%;height:320px;touch-action:pan-y}
+#svg text{font:12px Inter,"IBM Plex Sans Thai",sans-serif;fill:var(--fa)}
+.tip{font-size:13px;color:var(--mu);min-height:24px;margin-top:8px}
+.cside{border-left:1px solid var(--ln);padding:24px;display:flex;flex-direction:column;gap:4px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--ln)}
+.stats div{font-size:13px;color:var(--mu)}
+.stats b{display:block;font-size:16px;font-weight:600;color:var(--ink)}
+.cside ol{margin:8px 0 0;padding-inline-start:20px}
+.cside li{margin-bottom:6px}
+.fresh{font-size:13px;color:var(--mu);padding:16px 24px;border-top:1px solid var(--ln);background:var(--bg)}
+.gauge{position:relative;height:96px;margin:28px 0 8px}
+.gauge .bar0{position:absolute;left:0;right:0;top:46px;height:2px;background:var(--ln)}
+.gauge .fill{position:absolute;top:45px;height:4px;background:var(--ink);border-radius:2px}
+.gauge .m{position:absolute;transform:translateX(-50%);font-size:13px;white-space:nowrap;color:var(--ink)}
+.gauge .m.p{top:0;font-weight:600}.gauge .m.t{top:0;color:var(--mu)}
+.gauge .m i{position:absolute;left:50%;top:26px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--card);border:2px solid var(--ink)}
+.gauge .m.t i{border-color:var(--fa)}
+.gauge .m.c{top:64px;color:var(--dn)}
+
+/* picks */
+.picks{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.pk{display:flex;flex-direction:column;gap:16px}
+.pk header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pk .sy{font-size:18px;font-weight:600}
+.pk .nm{font-size:13px;color:var(--mu)}
+.badge{font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--mu);white-space:nowrap}
+.badge.s{background:var(--ink);border-color:var(--ink);color:#fff}
+.pk .pr{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 12px}
+.pk .pr b{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.pk .pr span{font-size:13px;color:var(--mu)}
+.lbl{display:block;font-size:12px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.pk .why{font-size:14px}
+.pk .rk{font-size:14px;color:var(--mu);padding-top:16px;border-top:1px solid var(--ln)}
+.pk .ft{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+
+/* tables */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:500;color:var(--mu);padding:0 16px 12px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:16px;border-bottom:1px solid var(--ln2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td .s{display:block;font-size:13px;color:var(--mu)}
+td.num{white-space:nowrap}
+.trsum{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:16px}
+.trsum .card{padding:20px 24px}
+.trsum .l{font-size:13px;color:var(--mu)}
+.trsum b{display:block;font-size:24px;font-weight:600;margin-top:4px}
+.tcard{padding:16px 8px 8px}
+@media (max-width:720px){
+ table.stack thead{display:none}
+ table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+ table.stack tr{padding:12px 8px;border-bottom:1px solid var(--ln)}
+ table.stack tr:last-child{border-bottom:0}
+ table.stack td{border:0;padding:4px 8px}
+ table.stack td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mu)}
+ table.stack td:first-child::before{display:none}
+ table.stack td:first-child{font-weight:600}
+}
+
+/* targets */
+.tgts{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.tg h3{font-size:16px}
+.tg>p{font-size:14px;color:var(--mu);margin:6px 0 20px}
+.tr{display:grid;grid-template-columns:minmax(110px,auto) 1fr auto;align-items:center;gap:12px;font-size:14px;padding:6px 0}
+.tr .tk{height:6px;background:var(--ln2);border-radius:3px;overflow:hidden}
+.tr .tk i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.tr em{font-style:normal;font-weight:500;min-width:56px;text-align:right}
+
+/* news */
+.news{list-style:none;margin:0;padding:0}
+.news li{padding:24px 0;border-bottom:1px solid var(--ln)}
+.news li:first-child{padding-top:0}
+.news li:last-child{border-bottom:0;padding-bottom:0}
+.news b{display:block;font-size:16px;font-weight:600;margin-bottom:4px}
+.news p{font-size:14px;color:var(--mu)}
+
+/* watchlists */
+.wl{padding:0}
+.wl details{margin:0;border-bottom:1px solid var(--ln)}
+.wl details:last-child{border-bottom:0}
+.wl summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto 16px;align-items:center;gap:16px;width:100%;padding:16px 24px;min-height:64px}
+.wl summary::after{justify-self:end}
+.wl .sy{font-weight:600;font-size:15px}
+.wl .nm{display:block;font-size:13px;color:var(--mu);font-weight:400}
+.wl .p{text-align:right;font-weight:600;white-space:nowrap}
+.wl .p small{display:block;font-size:12px;color:var(--mu);font-weight:400}
+.wl .body{padding:0 24px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;font-size:14px;color:var(--mu)}
+.wl .body .full{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;border-top:1px solid var(--ln2)}
+.note{font-size:13px;color:var(--mu);margin-top:16px;max-width:80ch}
+
+/* gold */
+.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.chipsx{display:flex;flex-wrap:wrap;gap:8px}
+.chipsx span{font-size:13px;padding:6px 12px;border:1px solid var(--ln);border-radius:8px}
+.card h3{font-size:15px;margin-bottom:12px}
+.card h3+*{margin-top:0}
+.card h3:not(:first-child){margin-top:28px}
+ul.plain{margin:0;padding-inline-start:18px;font-size:14px;color:var(--mu)}
+ul.plain li{margin-bottom:8px}
+ul.plain b{color:var(--ink);font-weight:600}
+
+footer{margin-top:72px;border-top:1px solid var(--ln);padding:32px 0 56px;font-size:13px;color:var(--mu)}
+.srcl{columns:2 320px;font-size:14px;margin:0;padding-inline-start:18px}
+.srcl li{margin-bottom:8px;break-inside:avoid}
+
+@media (max-width:900px){
+ .cgrid{grid-template-columns:1fr}
+ .cside{border-left:0;border-top:1px solid var(--ln)}
+ .wl .body{grid-template-columns:1fr;gap:16px}
+}
+@media (max-width:560px){
+ .w{padding:0 16px}
+ .hero{padding:32px 0 24px}
+ .card{padding:20px}
+ .chips,.cmain,.cside,.fresh{padding-left:16px;padding-right:16px}
+ #svg{height:260px}
+ .wl summary{grid-template-columns:minmax(0,1fr) auto 16px;padding:14px 16px}
+ .wl summary .pill{display:none}
+ .wl .body{padding:0 16px 20px}
+ .picks{grid-template-columns:1fr}
+ .bar .w{gap:12px}
+ .brand{display:none}
+}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="bar"><div class="w">
+<div class="brand">ตลาดวันนี้</div>
+<nav class="nav" aria-label="ไปยังส่วนต่าง ๆ">
+<a href="#chart">กราฟ</a><a href="#today">หุ้นน่าซื้อวันนี้</a><a href="#track">ผลงานที่แนะนำ</a><a href="#targets">เป้านักวิเคราะห์</a><a href="#news">ข่าว</a><a href="#thai">หุ้นไทย</a><a href="#us">หุ้นสหรัฐ</a><a href="#gold">ทองคำ</a><a href="#watch">สิ่งที่ต้องจับตา</a><a href="#sources">แหล่งอ้างอิง</a>
+</nav>
+</div></header>
+
+<main class="w">
+<div class="hero">
+<p class="asof" id="asof"></p>
+<h1 id="finding"></h1>
+<p class="disc" id="disc">หน้านี้รวบรวมข่าวและบทวิเคราะห์จากแหล่งที่ระบุ เพื่อใช้ประกอบการตัดสินใจของคุณเอง ไม่ใช่คำแนะนำการลงทุนส่วนตัว ราคาเปลี่ยนทุกวัน และเป้าหมายของโบรกเกอร์อาจพลาดได้</p>
+</div>
+
+<div class="grid kpis" id="kpis"></div>
+
+<section id="chart" style="padding-top:16px">
+<div class="card chartc">
+<div class="chips" id="chips" role="group" aria-label="เลือกหุ้นเพื่อดูกราฟ"></div>
+<div class="cgrid">
+<div class="cmain">
+<div class="chd">
+<div class="cn"><span class="sym" id="cSym"></span><span class="nm" id="cName"></span><span class="px" id="cPx"></span><div class="chg" id="cChg"></div></div>
+<div class="seg" id="rbs"><button class="rb" data-r="22" aria-pressed="false">1 เดือน</button><button class="rb" data-r="999" aria-pressed="true">ทั้งหมดที่มี</button></div>
+</div>
+<svg id="svg" role="img" aria-label="กราฟราคาหุ้น"></svg>
+<div class="tip" id="tip"></div>
+</div>
+<aside class="cside">
+<div class="stats" id="cStats"></div>
+<div id="cWhy"></div>
+<div id="cSrc" style="margin-top:12px"></div>
+</aside>
+</div>
+<p class="fresh" id="fresh"></p>
+</div>
+</section>
+
+<section id="today">
+<div class="sh"><h2>หุ้นน่าซื้อวันนี้</h2><p id="todayLead"></p></div>
+<div class="grid picks" id="picks"></div>
+</section>
+
+<section id="track">
+<div class="sh"><h2>ผลงานหุ้นที่แนะนำ</h2><p>ทุกหุ้นที่เคยขึ้นในส่วน "หุ้นน่าซื้อวันนี้" ถูกบันทึกไว้ที่นี่ พร้อมราคาวันที่แนะนำและราคาล่าสุด เพื่อให้เห็นว่าคำแนะนำแม่นแค่ไหนเมื่อเวลาผ่านไป</p></div>
+<div class="grid trsum" id="trSum"></div>
+<div class="card tcard"><div class="tw"><table class="stack"><thead><tr><th>หุ้น</th><th>วันที่แนะนำ</th><th>ราคาตอนแนะนำ</th><th>ราคาล่าสุด</th><th>เปลี่ยนไป</th><th>ทำไมราคาเป็นแบบนี้</th></tr></thead><tbody id="trRows"></tbody></table></div></div>
+<p class="note" id="trNote"></p>
+</section>
+
+<section id="targets">
+<div class="sh"><h2>ราคาวันนี้ห่างจากเป้าปลายปี 2570 แค่ไหน</h2><p>แท่งยาวแปลว่านักวิเคราะห์รายนั้นมองว่ายังขึ้นได้อีกมาก เปอร์เซ็นต์คำนวณจากราคาล่าสุดด้านบน</p></div>
+<div class="grid tgts" id="tgt"></div>
+<p class="note src" id="tgtNote"></p>
+</section>
+
+<section id="news">
+<div class="sh"><h2>ข่าวที่ขยับตลาด และทำไมถึงเป็นแบบนี้</h2><p id="newsLead"></p></div>
+<div class="card"><ul class="news" id="newsList"></ul></div>
+</section>
+
+<section id="thai">
+<div class="sh"><h2>หุ้นไทยที่โบรกเกอร์หลายแห่งยกเป็นหุ้นเด่น</h2><p id="thLead"></p></div>
+<h3 class="sub">ระยะสั้น <span>ราว 1–6 เดือน มีตัวเร่งใกล้ ๆ</span></h3>
+<div class="card wl" id="thShort"></div>
+<h3 class="sub">ระยะยาว <span>ถือ 1 ปีขึ้นไป</span></h3>
+<div class="card wl" id="thLong"></div>
+<p class="note" id="thNote"></p>
+</section>
+
+<section id="us">
+<div class="sh"><h2>หุ้นสหรัฐที่แบงก์ใหญ่ชอบสำหรับปี 2570</h2><p id="usLead"></p></div>
+<h3 class="sub">ระยะยาว</h3>
+<div class="card wl" id="usLong"></div>
+<h3 class="sub">ระยะสั้น <span>เก็งการฟื้นตัว ความเสี่ยงสูงกว่า</span></h3>
+<div class="card wl" id="usShort"></div>
+</section>
+
+<section id="gold">
+<div class="sh"><h2 id="goldH"></h2><p id="goldLead"></p></div>
+<div class="grid two">
+<div class="card">
+<h3>ราคาทองไทยวันนี้</h3><div class="chipsx" id="goldTh"></div>
+<h3>ทำไมทองลง</h3><ul class="plain" id="goldDn"></ul>
+<h3>อะไรยังหนุนทองอยู่</h3><ul class="plain" id="goldUp"></ul>
+</div>
+<div class="card">
+<h3>ระดับราคาที่นักเทคนิคดู</h3><p class="mu" style="font-size:14px" id="goldTech"></p>
+<div class="chipsx" id="goldSup" style="margin-top:16px"></div><div class="chipsx" id="goldRes" style="margin-top:8px"></div>
+<h3>คาดการณ์ของแบงก์</h3>
+<div class="tw"><table><thead><tr><th style="padding-left:0">แหล่ง</th><th>เป้าหมาย</th></tr></thead><tbody id="goldFc"></tbody></table></div>
+<details><summary>ทำไมแบงก์ยังมองว่าทองจะฟื้น</summary><div class="dbody" id="goldWhyUp"></div></details>
+</div>
+</div>
+<div class="note" id="goldSrc"></div>
+</section>
+
+<section id="watch">
+<div class="sh"><h2>สิ่งที่อาจเปลี่ยนภาพทั้งหมด</h2></div>
+<div class="grid two">
+<div class="card"><h3>ปฏิทินสัปดาห์นี้</h3><ul class="plain" id="cal"></ul></div>
+<div class="card"><h3>ถ้าเรื่องเหล่านี้เกิด ภาพจะเปลี่ยน และเพราะอะไร</h3><ul class="plain" id="risks"></ul></div>
+</div>
+</section>
+
+<section id="sources">
+<div class="card"><details style="margin:0"><summary style="font-size:16px;font-weight:600">แหล่งอ้างอิงทั้งหมด</summary><ul class="srcl" id="srcList" style="margin-top:16px"></ul></details></div>
+</section>
+</main>
+<footer><div class="w" id="foot"></div></footer>
+
+<!--
+  ข้อมูลทั้งหมดของหน้านี้อยู่ในบล็อก script#data ด้านล่าง
+  การอัปเดตรายวัน: แก้เฉพาะ JSON ในบล็อกนี้ (ราคา วันที่ ข่าว หุ้นน่าซื้อวันนี้ คำอธิบาย แหล่งอ้างอิง)
+  ไม่ต้องแก้ HTML/CSS/สคริปต์แสดงผลด้านล่าง กราฟและการ์ดจะสร้างจากข้อมูลนี้เอง
+  stocks[SYM].pts = ราคาปิดรายวัน [["YYYY-MM-DD", close], ...] ใส่เฉพาะที่เช็คจากแหล่งได้จริง
+  stocks[SYM].notes = จุดอธิบายบนกราฟ [["YYYY-MM-DD", "เหตุผล"], ...]
+-->
+<script type="application/json" id="data">
+{
+"updated": "15 ธันวาคม 2569",
+"asof": "รวบรวมวันที่ 15 ธ.ค. 2569 · หุ้นไทยปิด 14 ธ.ค. · ดัชนีสหรัฐปิด 14 ธ.ค. · หุ้นสหรัฐรายตัวปิด 11 ธ.ค. · ทองเช้า 15 ธ.ค.",
+"fresh": "กราฟในหน้านี้ไม่ใช่ราคาเรียลไทม์ เพราะหน้าเว็บนี้ดึงข้อมูลหรือฝังกราฟจากเว็บอื่นไม่ได้ ราคาจึงอัปเดตวันละครั้ง หุ้นสหรัฐมีกราฟราคาปิดย้อนหลังราว 2 เดือนครึ่ง (ถึง 11 ธ.ค.) ส่วนหุ้นไทยแสดงราคาเทียบเป้าโบรกเกอร์ ถ้าต้องการกราฟสด กดปุ่ม \"กราฟสด TradingView\" ของแต่ละหุ้น ระบบจะเปิดหน้า TradingView ในแท็บใหม่",
+"finding": "ตลาดย่อตัวเพราะดอกเบี้ยขาขึ้น แต่นักวิเคราะห์ส่วนใหญ่ยังตั้งเป้าปี 2570 สูงกว่าราคาวันนี้",
+"defaultSym": "GOOGL",
+"kpis": [
+{"l": "ดัชนี SET", "v": "1,450.43", "c": "+14.40 (+1.00%)", "dir": "up", "s": "ปิด 14 ธ.ค. ต่างชาติซื้อสุทธิ 368 ล้านบาท", "why": "ทำไมขึ้น: หุ้นอิเล็กทรอนิกส์ฟื้นตามหุ้นเทคต่างประเทศ น้ำมันถูกลงช่วยหุ้นท่องเที่ยว และบอนด์ยีลด์สหรัฐที่ลดลงหนุนหุ้นการเงิน"},
+{"l": "S&P 500", "v": "6,984.58", "c": "−1.15% วันที่ 14 ธ.ค.", "dir": "dn", "hot": true, "s": "สัปดาห์ก่อนลง 3.2% แย่สุดตั้งแต่ 20 พ.ย.", "why": "ทำไมลง: Fed ขึ้นดอกเบี้ยและส่งสัญญาณขึ้นต่อ บวกกับความกังวลว่าบริษัทกู้เงินมาลงทุน AI มากเกินไป"},
+{"l": "ทองคำโลก (ออนซ์)", "v": "$3,664", "c": "ต่ำกว่าสถิติ ม.ค. ราว 35%", "dir": "dn", "s": "เช้า 15 ธ.ค. ตาม Bloomberg", "why": "ทำไมลง: ดอกเบี้ยสูงทำให้การถือทองซึ่งไม่มีดอกผลเสียเปรียบ และดอลลาร์แข็งสุดตั้งแต่ เม.ย. 2568"},
+{"l": "ทองคำแท่งไทย (ขายออก)", "v": "59,250 ฿", "c": "−300 บาท", "dir": "dn", "s": "สมาคมค้าทองคำ 09:09 น. 15 ธ.ค.", "why": "ทำไมลง: ราคาทองโลกลงเกือบ 2% เมื่อวาน ราคาในไทยจึงปรับตาม"}
+],
+"todayLead": "คัดจากบทวิเคราะห์ที่ออกเช้าวันนี้และข่าวล่าสุด แต่ละตัวบอกว่าทำไมต้องเป็นวันนี้ เหมาะกับระยะไหน และเสี่ยงตรงไหน",
+"today": [
+{"sym": "CPALL", "term": "ระยะยาว", "whyToday": "เช้านี้ บล.กสิกรไทยรายงานว่ารัฐมนตรีคลังยังไม่มีแผนขึ้น VAT ซึ่งช่วยหุ้นค้าปลีกโดยตรง และ CPALL เป็นตัวที่โบรกเกอร์ 3 แห่งเลือกพร้อมกัน", "risk": "กำลังซื้อในประเทศยังโตช้า ถ้าเศรษฐกิจไทยโตแค่ 2.1% ตามที่ ธปท. คาด ยอดขายอาจไม่เร่งอย่างที่หวัง", "src": [["บล.กสิกรไทย 15 ธ.ค.", "https://www.businesstoday.co/stock/15/12/2026/133733/"], ["บล.กรุงศรี", "https://www.kaohoon.com/news/887447"]]},
+{"sym": "CENTEL", "term": "ระยะสั้น", "whyToday": "KKPS เพิ่งยกให้เป็นหุ้นโรงแรมอันดับ 1 เมื่อวันนี้ เป้า 54 บาท ช่วงนี้เป็นไฮซีซั่นท่องเที่ยว และมีงาน Tomorrowland ช่วยดึงนักท่องเที่ยว", "risk": "มีข่าวโจมตีเรือน้ำมันในช่องแคบฮอร์มุซอีกรอบ ถ้าน้ำมันกลับขึ้น ค่าตั๋วเครื่องบินแพงจะกดนักท่องเที่ยว", "src": [["KKPS 15 ธ.ค.", "https://www.kaohoon.com/news/889173"], ["CGSI 15 ธ.ค.", "https://www.kaohoon.com/news/889167"]]},
+{"sym": "BEM", "term": "ระยะสั้นถึงยาว", "whyToday": "บล.กสิกรไทยแนะนำซื้อเช้านี้ เป้า 10.45 บาท เพราะปรับประมาณการกำไรปี 69–71 ขึ้นจากต้นทุนดอกเบี้ยและค่าซ่อมบำรุงที่ลดลง และระยะยาวได้รถไฟฟ้าสายสีส้มกับนโยบายค่าโดยสารร่วม", "risk": "เป้าห่างจากราคามาก แปลว่าต้องอาศัยหลายเรื่องเป็นไปตามแผน ถ้านโยบายค่าโดยสารหรือการเปิดสายสีส้มเลื่อน เป้าอาจถูกลด", "src": [["บล.กสิกรไทย 15 ธ.ค.", "https://www.businesstoday.co/stock/15/12/2026/133733/"]]},
+{"sym": "BDMS", "term": "เทรดระยะสั้น", "whyToday": "CGSI แนะนำวันนี้ ให้ขายทำกำไรที่ 21.00 บาท ตัดขาดทุนที่ 20.65 บาท งบไตรมาส 3 ออกมาตามคาด กำไรโต 40% จากไตรมาสก่อน และราคาเพิ่งอ่อนตัวตามกลุ่มโรงพยาบาลเมื่อวาน", "risk": "กรอบกำไรแคบมาก (ราว 1%) เหมาะกับคนที่ตัดขาดทุนตามแผนได้จริงเท่านั้น", "src": [["CGSI 15 ธ.ค.", "https://www.kaohoon.com/news/889167"], ["Hoonsmart 14 ธ.ค.", "https://hoonsmart.com/archives/453289"]]},
+{"sym": "GOOGL", "term": "ระยะยาว (แบ่งซื้อ)", "whyToday": "ราคาอยู่ใกล้จุดต่ำสุดของปี P/E 14 เท่าซึ่งต่ำที่สุดในกลุ่มบริษัทคลาวด์ใหญ่ ทั้ง Goldman Sachs และ Morgan Stanley ชอบกลุ่มนี้ และธุรกิจ Google Cloud ยังโต 103%", "risk": "ตลาดสหรัฐยังลงต่อเมื่อคืน (S&P 500 −1.15%) ราคาอาจต่ำกว่านี้อีก และบริษัทยังใช้เงินลงทุน AI จนกระแสเงินสดติดลบ", "src": [["Stock Analysis", "https://stockanalysis.com/stocks/googl/"], ["Trefis", "https://www.trefis.com/stock/googl/articles/621527/what-sent-alphabet-stock-lower/2026-10-30"], ["MarketScreener", "https://www.marketscreener.com/news/goldman-sachs-and-morgan-stanley-reveal-their-bets-for-2027-ce785eddd98bf027"]]}
+],
+"stocks": {
+"CPALL": {"name": "CP ALL · ค้าปลีก", "mkt": "TH", "price": 51.25, "date": "14 ธ.ค.", "cur": "฿", "target": 68, "tsrc": "บล.กรุงศรี", "stat": "P/E ปี 70 ราว 13 เท่า", "why": "ถูกเลือกโดย CLSA, UBS และ บล.กรุงศรี P/E ต่ำกว่าค่าเฉลี่ยระยะยาว และกำไรไตรมาส 4 ส่งสัญญาณดี", "whyPrice": "ราคาย่อลงมาจากราว 49 บาทเมื่อต้น ส.ค. ช่วงที่ตลาดกังวลกำลังซื้อและภาษี ตอนนี้ฟื้นขึ้นมาบ้างหลังข่าวไม่ขึ้น VAT", "risk": "กำลังซื้อในประเทศโตช้า", "src": [["CLSA", "https://www.kaohooninternational.com/markets/595041"], ["UBS", "https://www.kaohooninternational.com/markets/594797"], ["บล.กรุงศรี", "https://www.kaohoon.com/news/887447"]], "tv": "https://www.tradingview.com/symbols/SET-CPALL/"},
+"CENTEL": {"name": "Central Plaza Hotel · โรงแรม", "mkt": "TH", "price": 44.9, "date": "14 ธ.ค.", "cur": "฿", "target": 54, "tsrc": "KKPS", "stat": "คาดกำไรปกติปี 70 โต 10%", "why": "หุ้นโรงแรมอันดับ 1 ของ KKPS โรงแรมใหม่ในมัลดีฟส์และดูไบที่ฟื้นช่วยกำไร บัวหลวงก็เลือกเพราะนักท่องเที่ยวระยะไกลกลับมาหลังสงคราม", "whyPrice": "ปีนี้นักท่องเที่ยวต่างชาติหดตัว 4.6% ราคาจึงยังไม่วิ่ง KKPS คาดปีหน้าฟื้น 2.7% เป็น 32.4 ล้านคน", "risk": "ราคาน้ำมัน ความขัดแย้งตะวันออกกลาง การแข่งขันจากจีน", "src": [["KKPS", "https://www.kaohoon.com/news/889173"], ["บัวหลวง", "https://www.kaohooninternational.com/markets/595756"]], "tv": "https://www.tradingview.com/symbols/SET-CENTEL/"},
+"BEM": {"name": "Bangkok Expressway and Metro · ทางด่วนและรถไฟฟ้า", "mkt": "TH", "price": 6.78, "date": "14 ธ.ค.", "cur": "฿", "target": 10.45, "tsrc": "บล.กสิกรไทย", "stat": "ปรับประมาณการกำไรปี 69–71 ขึ้น", "why": "ต้นทุนการเงินและค่าซ่อมบำรุงลดลง ระยะยาวได้ผู้โดยสารจากรถไฟฟ้าสายสีส้มและนโยบายค่าโดยสารร่วม", "whyPrice": "หุ้นโครงสร้างพื้นฐานมีหนี้สูง ราคาจึงโดนกดในช่วงดอกเบี้ยขาขึ้น", "risk": "ความล่าช้าของสายสีส้มและนโยบายค่าโดยสาร", "src": [["บล.กสิกรไทย", "https://www.businesstoday.co/stock/15/12/2026/133733/"]], "tv": "https://www.tradingview.com/symbols/SET-BEM/"},
+"BDMS": {"name": "Bangkok Dusit Medical · โรงพยาบาล", "mkt": "TH", "price": 20.8, "date": "14 ธ.ค.", "cur": "฿", "target": 21.0, "tsrc": "CGSI (เป้าเทรดระยะสั้น)", "cut": 20.65, "stat": "กำไรไตรมาส 3 4,536 ล้านบาท", "why": "รายได้ค่ารักษาสม่ำเสมอ จ่ายปันผลต่อเนื่อง CLSA และบัวหลวงเลือกเป็นหุ้นตั้งรับระยะยาว ส่วน CGSI เลือกเป็นหุ้นเทรดวันนี้", "whyPrice": "ลง 0.48% เมื่อ 14 ธ.ค. ตามกลุ่มโรงพยาบาลที่อ่อนตัว ขณะที่เงินไหลไปหุ้นอิเล็กทรอนิกส์และท่องเที่ยว", "risk": "การแข่งขันรักษาผู้ป่วยต่างชาติ", "src": [["CGSI", "https://www.kaohoon.com/news/889167"], ["CLSA", "https://www.kaohooninternational.com/markets/595041"], ["บัวหลวง", "https://www.kaohooninternational.com/markets/595756"]], "tv": "https://www.tradingview.com/symbols/SET-BDMS/"},
+"GPSC": {"name": "Global Power Synergy · โรงไฟฟ้า", "mkt": "TH", "price": 50.25, "date": "14 ธ.ค.", "cur": "฿", "target": 61, "tsrc": "บล.กรุงศรี", "stat": "ราคาปิดบวก 1.11%", "why": "บล.กรุงศรีชูเป็นหุ้นเด่น บัวหลวงมองว่าค่าก๊าซที่ลดลงและค่าไฟที่อาจขึ้นช่วยให้มาร์จิ้นฟื้น", "whyPrice": "โรงไฟฟ้ามีหนี้มาก ราคาจึงอ่อนไหวต่อดอกเบี้ย ช่วงนี้ยีลด์สหรัฐย่อลงมาที่ราว 4.9% ราคาจึงขยับขึ้น", "risk": "ดอกเบี้ยสูงนาน และนโยบายค่าไฟ", "src": [["บล.กรุงศรี", "https://www.kaohoon.com/news/887447"], ["บัวหลวง", "https://www.kaohooninternational.com/markets/595756"]], "tv": "https://www.tradingview.com/symbols/SET-GPSC/"},
+"ICHI": {"name": "Ichitan · เครื่องดื่ม", "mkt": "TH", "price": 16.5, "date": "14 ธ.ค.", "cur": "฿", "target": 18.1, "tsrc": "บล.กรุงศรี", "stat": "บัวหลวงคาดปันผลกลุ่มนี้ 4–7.5%", "why": "ต้นทุนบรรจุภัณฑ์และพลังงานลดตามราคาน้ำมัน เอลนีโญทำให้อากาศร้อน ขายเครื่องดื่มได้มากขึ้น", "whyPrice": "ลง 0.90% เมื่อ 14 ธ.ค. ช่วงนี้เงินไหลไปหุ้นที่ได้ประโยชน์จากเทคและท่องเที่ยวมากกว่าหุ้นตั้งรับ", "risk": "อัปไซด์ไม่มาก ยอดขายขึ้นกับอากาศ", "src": [["บล.กรุงศรี", "https://www.kaohoon.com/news/887447"], ["บัวหลวง", "https://www.kaohooninternational.com/markets/595756"]], "tv": "https://www.tradingview.com/symbols/SET-ICHI/"},
+"MINT": {"name": "Minor International · โรงแรม", "mkt": "TH", "price": 23.45, "date": "14 ธ.ค.", "cur": "฿", "target": 32, "tsrc": "KKPS", "stat": "P/E ปี 70 ราว 12 เท่า", "why": "รายได้ราว 65% มาจากโรงแรมยุโรปที่คาดค่าห้องขึ้น 3–9% ปีหน้า", "whyPrice": "ราคาแพ้ทั้ง SET และหุ้นโรงแรมทั่วโลก เพราะตลาดกังวลหนี้สูง", "risk": "ต้องรอการขายสินทรัพย์ช่วงครึ่งแรกปี 70 เพื่อลดหนี้", "src": [["KKPS", "https://www.kaohoon.com/news/889173"]], "tv": "https://www.tradingview.com/symbols/SET-MINT/"},
+"KBANK": {"name": "ธนาคารกสิกรไทย", "mkt": "TH", "price": 248, "date": "14 ธ.ค.", "cur": "฿", "stat": "ปันผลราว 5%", "why": "ถ้าดอกเบี้ยกลับเป็นขาขึ้น ส่วนต่างดอกเบี้ยของแบงก์จะดีขึ้น และการลงทุนโครงการไฟฟ้าช่วยสินเชื่อโต", "whyPrice": "ทรงตัวเมื่อ 14 ธ.ค. ตลาดยังรอดูว่า กนง. จะขยับดอกเบี้ยเมื่อไร หลังคงไว้ที่ 1.00%", "risk": "หนี้ครัวเรือนสูง สินเชื่อ SME หด", "src": [["บัวหลวง", "https://www.kaohooninternational.com/markets/595756"], ["CLSA", "https://www.kaohooninternational.com/markets/595041"]], "tv": "https://www.tradingview.com/symbols/SET-KBANK/"},
+"KTB": {"name": "ธนาคารกรุงไทย", "mkt": "TH", "price": 43.1, "date": "14 ธ.ค.", "cur": "฿", "stat": "ปันผลราว 5%", "why": "บัวหลวงและ UBS เลือก ได้ประโยชน์จากดอกเบี้ยขาขึ้นและปันผลสูง", "whyPrice": "ขึ้น 1.17% เมื่อ 14 ธ.ค. เพราะบอนด์ยีลด์สหรัฐลงมาต่ำสุดในรอบ 2 สัปดาห์ หุ้นการเงินจึงได้แรงซื้อ", "risk": "หนี้ครัวเรือนสูง และ กนง. ยังไม่ขึ้นดอกเบี้ย", "src": [["บัวหลวง", "https://www.kaohooninternational.com/markets/595756"], ["UBS", "https://www.kaohooninternational.com/markets/594797"]], "tv": "https://www.tradingview.com/symbols/SET-KTB/"},
+"GULF": {"name": "Gulf Development · พลังงาน", "mkt": "TH", "price": 59.25, "date": "14 ธ.ค.", "cur": "฿", "stat": "บัวหลวงและ UBS เลือก", "why": "ความต้องการไฟจากดาต้าเซ็นเตอร์ แผน PDP และสัญญาซื้อไฟตรง ทำให้โตได้หลายปี", "whyPrice": "ขยับขึ้นเล็กน้อย 0.42% ความกังวลเรื่องการลงทุน AI ทั่วโลกยังกดหุ้นที่เกี่ยวกับดาต้าเซ็นเตอร์", "risk": "ใช้เงินลงทุนสูงในช่วงดอกเบี้ยสูง", "src": [["บัวหลวง", "https://www.kaohooninternational.com/markets/595756"], ["UBS", "https://www.kaohooninternational.com/markets/594797"]], "tv": "https://www.tradingview.com/symbols/SET-GULF/"},
+"AOT": {"name": "ท่าอากาศยานไทย", "mkt": "TH", "price": 53.75, "date": "14 ธ.ค.", "cur": "฿", "stat": "UBS คาดกำไรปี 70 โตสองหลัก", "why": "UBS และ CLSA เลือก ได้ทั้งท่องเที่ยวที่คาดว่าจะฟื้นและน้ำมันที่ถูกลง", "whyPrice": "ขึ้น 2.87% เมื่อ 14 ธ.ค. ตามกลุ่มท่องเที่ยวและสายการบิน หลังน้ำมันลงและกระแสงาน Tomorrowland", "risk": "นักท่องเที่ยวปีนี้ 26.8 ล้านคน (ถึงกลาง พ.ย.) มีแนวโน้มต่ำกว่าเป้า 32.8 ล้าน", "src": [["UBS", "https://www.kaohooninternational.com/markets/594797"], ["Hoonsmart", "https://hoonsmart.com/archives/453289"]], "tv": "https://www.tradingview.com/symbols/SET-AOT/"},
+"GOOGL": {"name": "Alphabet", "mkt": "US", "price": 268.85, "date": "11 ธ.ค.", "cur": "$", "target": 392.16, "tsrc": "ค่าเฉลี่ยนักวิเคราะห์ 60 ราย", "stat": "P/E 14.1 · ล่วงหน้า 19.6", "why": "GS และ MS ชอบบริษัทคลาวด์ใหญ่ที่มีเงินสดมาก Google Cloud โต 103% ในไตรมาส 3", "whyPrice": "ร่วง 12.6% วันที่ 29 ต.ค. หลังงบไตรมาส 3 ต่ำกว่าคาด และกระแสเงินสดติดลบ 9.1 พันล้านดอลลาร์จากการลงทุน AI หลังจากนั้นยังโดนแรงขายหุ้น AI ทั้งกลุ่ม", "risk": "ใช้เงินลงทุน AI สูงต่อเนื่อง และข่าว OpenAI ขายได้ต่ำกว่าเป้า", "src": [["Stock Analysis", "https://stockanalysis.com/stocks/googl/"], ["Trefis", "https://www.trefis.com/stock/googl/articles/621527/what-sent-alphabet-stock-lower/2026-10-30"]],
+"notes": [["2026-10-29", "งบไตรมาส 3 ต่ำกว่าคาด กระแสเงินสดติดลบ ราคาลง 12.6% วันเดียว"], ["2026-11-20", "แรงขายหุ้น AI ทั้งตลาด S&P 500 ลง 3.7%"], ["2026-12-10", "หลัง Fed ขึ้นดอกเบี้ย หุ้นเทคถูกขายหนัก"]],
+"pts": [["2026-10-02",343.5],["2026-10-05",346.47],["2026-10-06",347.68],["2026-10-07",350.5],["2026-10-08",348.29],["2026-10-09",351.66],["2026-10-12",352.72],["2026-10-13",353.78],["2026-10-14",347.64],["2026-10-15",349.22],["2026-10-16",340.59],["2026-10-19",344.18],["2026-10-20",340.28],["2026-10-21",334.76],["2026-10-22",324.22],["2026-10-23",320.21],["2026-10-26",316.8],["2026-10-27",320.58],["2026-10-28",324.89],["2026-10-29",283.82],["2026-10-30",279.84],["2026-11-02",278.99],["2026-11-03",280.03],["2026-11-04",288.93],["2026-11-05",282.57],["2026-11-06",284.78],["2026-11-09",288.15],["2026-11-10",287.38],["2026-11-11",293.45],["2026-11-12",298.7],["2026-11-13",295.77],["2026-11-16",283.72],["2026-11-17",280.2],["2026-11-18",282.44],["2026-11-19",272.66],["2026-11-20",265.29],["2026-11-23",282.1],["2026-11-24",279.05],["2026-11-25",273.1],["2026-11-27",274.96],["2026-11-30",295.16],["2026-12-01",299.98],["2026-12-02",291.63],["2026-12-03",291.71],["2026-12-04",285.39],["2026-12-07",287.75],["2026-12-08",284.55],["2026-12-09",282.54],["2026-12-10",271.98],["2026-12-11",268.85]],
+"tv": "https://www.tradingview.com/symbols/NASDAQ-GOOGL/"},
+"MSFT": {"name": "Microsoft", "mkt": "US", "price": 439.91, "date": "11 ธ.ค.", "cur": "$", "target": 636.55, "tsrc": "ค่าเฉลี่ยนักวิเคราะห์ 58 ราย", "stat": "P/E 23.0 · ล่วงหน้า 21.2 · ปันผล 0.89%", "why": "คลาวด์ Azure และ AI มีทุนแข็ง Morgan Stanley มองว่าจะยิ่งได้เปรียบถ้าพลังงานและเงินทุนหายากขึ้น", "whyPrice": "ลงจากราว 556 ดอลลาร์ต้น พ.ย. ตามแรงขายหุ้น AI และร่วง 4% วันที่ 9 ธ.ค. จากข่าวช่องโหว่ไซเบอร์และกฎใหม่ของ EU ต่อ Azure", "risk": "ความเสี่ยงด้านไซเบอร์และกฎระเบียบยุโรป", "src": [["Stock Analysis", "https://stockanalysis.com/stocks/msft/"]],
+"notes": [["2026-11-04", "จุดสูงสุดช่วงนี้ที่ 555.80"], ["2026-12-09", "ลง 4% ข่าวไซเบอร์และกฎ EU"]],
+"pts": [["2026-10-02",517.53],["2026-10-05",525.18],["2026-10-06",529.3],["2026-10-07",529.76],["2026-10-08",522.61],["2026-10-09",535.07],["2026-10-12",541.15],["2026-10-13",543.45],["2026-10-14",533.69],["2026-10-15",539.44],["2026-10-16",529.05],["2026-10-19",533.52],["2026-10-20",531.87],["2026-10-21",532.95],["2026-10-22",521.08],["2026-10-23",524.51],["2026-10-26",532.6],["2026-10-27",531.33],["2026-10-28",531.01],["2026-10-29",530.14],["2026-10-30",521.91],["2026-11-02",507.12],["2026-11-03",520.99],["2026-11-04",555.8],["2026-11-05",535.93],["2026-11-06",530.61],["2026-11-09",545.18],["2026-11-10",533.16],["2026-11-11",521.13],["2026-11-12",523.0],["2026-11-13",523.88],["2026-11-16",517.99],["2026-11-17",506.24],["2026-11-18",508.29],["2026-11-19",498.3],["2026-11-20",484.52],["2026-11-23",492.5],["2026-11-24",496.13],["2026-11-25",489.93],["2026-11-27",492.85],["2026-11-30",487.2],["2026-12-01",475.46],["2026-12-02",476.54],["2026-12-03",467.11],["2026-12-04",450.0],["2026-12-07",458.57],["2026-12-08",476.88],["2026-12-09",457.89],["2026-12-10",441.6],["2026-12-11",439.91]],
+"tv": "https://www.tradingview.com/symbols/NASDAQ-MSFT/"},
+"AMZN": {"name": "Amazon", "mkt": "US", "price": 252.39, "date": "11 ธ.ค.", "cur": "$", "target": 326.65, "tsrc": "ค่าเฉลี่ยนักวิเคราะห์ 63 ราย", "stat": "P/E 20.4 · ล่วงหน้า 25.5", "why": "ธุรกิจคลาวด์ AWS อยู่ในกลุ่มที่ GS และ MS ชอบ ราคาลงน้อยกว่าบริษัทใหญ่รายอื่น", "whyPrice": "แกว่งในกรอบ 240–270 ดอลลาร์มาตลอด 2 เดือน เพราะธุรกิจค้าปลีกช่วยพยุงตอนที่หุ้น AI โดนขาย", "risk": "ต้องลงทุนดาต้าเซ็นเตอร์หนัก และความเสี่ยงจากลูกค้า AI", "src": [["Stock Analysis", "https://stockanalysis.com/stocks/amzn/"]],
+"notes": [["2026-11-20", "แรงขายหุ้น AI ทั้งตลาด"]],
+"pts": [["2026-10-02",251.52],["2026-10-05",251.4],["2026-10-06",256.29],["2026-10-07",259.92],["2026-10-08",254.06],["2026-10-09",262.43],["2026-10-12",259.53],["2026-10-13",258.58],["2026-10-14",254.08],["2026-10-15",254.76],["2026-10-16",250.0],["2026-10-19",262.45],["2026-10-20",262.63],["2026-10-21",262.37],["2026-10-22",250.38],["2026-10-23",248.0],["2026-10-26",249.09],["2026-10-27",253.1],["2026-10-28",254.6],["2026-10-29",243.79],["2026-10-30",240.35],["2026-11-02",245.63],["2026-11-03",250.69],["2026-11-04",266.03],["2026-11-05",260.21],["2026-11-06",259.3],["2026-11-09",266.93],["2026-11-10",270.87],["2026-11-11",266.17],["2026-11-12",267.44],["2026-11-13",266.66],["2026-11-16",257.75],["2026-11-17",257.89],["2026-11-18",267.74],["2026-11-19",257.37],["2026-11-20",246.82],["2026-11-23",255.39],["2026-11-24",252.29],["2026-11-25",244.43],["2026-11-27",254.12],["2026-11-30",258.74],["2026-12-01",262.48],["2026-12-02",262.47],["2026-12-03",258.78],["2026-12-04",254.52],["2026-12-07",255.26],["2026-12-08",259.43],["2026-12-09",257.55],["2026-12-10",249.89],["2026-12-11",252.39]],
+"tv": "https://www.tradingview.com/symbols/NASDAQ-AMZN/"},
+"NVDA": {"name": "Nvidia", "mkt": "US", "price": 127.53, "date": "11 ธ.ค.", "cur": "$", "target": 233.16, "tsrc": "ค่าเฉลี่ยนักวิเคราะห์ 65 ราย", "stat": "P/E ล่วงหน้า 8.8 · ความเสี่ยงสูงมาก", "why": "ถูกที่สุดในรอบหลายปีเมื่อเทียบกำไร JPMorgan และ Morgan Stanley ยังชอบหุ้นชิป", "whyPrice": "ราคาเกือบครึ่งหนึ่งหายไปตั้งแต่ ต.ค. CEO Jensen Huang ลาออกเมื่อ 12 พ.ย. ราคาร่วง 14% วันที่ 20 พ.ย. แล้วพุ่งกว่า 30% เมื่อบอร์ดดึงเขากลับมา 22 พ.ย. แต่การสอบสวนเรื่องส่งออกชิปทำให้ราคาลงต่อจนต่ำสุดในรอบปี", "risk": "วิกฤตผู้บริหาร การสอบสวนเรื่องส่งออกชิป ความเชื่อมั่นยังเปราะ", "src": [["Stock Analysis", "https://stockanalysis.com/stocks/nvda/"], ["Trefis", "https://www.trefis.com/stock/nvda/articles/627754/what-sent-nvidia-stock-lower-on-friday/2026-11-23"]],
+"notes": [["2026-11-12", "Jensen Huang ลาออก"], ["2026-11-20", "ร่วง 14% หุ้นชิปทั้งกลุ่มถูกขาย"], ["2026-11-23", "บอร์ดดึง Huang กลับ ราคาพุ่งกว่า 30%"], ["2026-12-10", "ลงต่ำสุดรอบปี หลัง Fed และข่าวสอบสวนส่งออกชิป"]],
+"pts": [["2026-10-02",233.95],["2026-10-05",238.9],["2026-10-06",239.24],["2026-10-07",237.47],["2026-10-08",230.48],["2026-10-09",229.28],["2026-10-12",226.32],["2026-10-13",228.52],["2026-10-14",221.3],["2026-10-15",217.23],["2026-10-16",214.13],["2026-10-19",217.09],["2026-10-20",216.47],["2026-10-21",221.97],["2026-10-22",212.21],["2026-10-23",210.96],["2026-10-26",216.0],["2026-10-27",217.94],["2026-10-28",215.38],["2026-10-29",213.66],["2026-10-30",204.64],["2026-11-02",202.06],["2026-11-03",206.69],["2026-11-04",200.13],["2026-11-05",181.6],["2026-11-06",186.64],["2026-11-09",178.67],["2026-11-10",168.89],["2026-11-11",173.73],["2026-11-12",166.19],["2026-11-13",162.85],["2026-11-16",156.14],["2026-11-17",155.46],["2026-11-18",150.96],["2026-11-19",145.98],["2026-11-20",125.53],["2026-11-23",165.05],["2026-11-24",155.38],["2026-11-25",149.3],["2026-11-27",150.49],["2026-11-30",152.55],["2026-12-01",156.67],["2026-12-02",151.72],["2026-12-03",150.57],["2026-12-04",138.81],["2026-12-07",130.87],["2026-12-08",129.86],["2026-12-09",132.82],["2026-12-10",125.57],["2026-12-11",127.53]],
+"tv": "https://www.tradingview.com/symbols/NASDAQ-NVDA/"},
+"DAL": {"name": "Delta Air Lines", "mkt": "US", "price": 84.82, "date": "27 พ.ย. (ราคาเก่า)", "cur": "$", "target": 101.65, "tsrc": "ค่าเฉลี่ยนักวิเคราะห์ 25 ราย", "stat": "P/E ล่วงหน้า 13 · ขึ้นราว 8% ในสัปดาห์ที่ 11 ธ.ค.", "why": "น้ำมันถูกลงช่วยต้นทุน Goldman ชอบหุ้นขนส่งที่ได้ประโยชน์จากน้ำมันถูก Berkshire เพิ่มสัดส่วน 12%", "whyPrice": "หุ้นสายการบินพุ่งเมื่อสัปดาห์ก่อน เพราะน้ำมันลงต่ำสุดในรอบ 4 เดือนจากความหวังว่าสงครามอิหร่านจะยุติ", "risk": "ข่าวโจมตีเรือในช่องแคบฮอร์มุซ ถ้าการเจรจาล้ม น้ำมันอาจกลับขึ้นเร็ว", "src": [["Stock Analysis", "https://stockanalysis.com/stocks/dal/"], ["Yahoo Finance", "https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html"]], "tv": "https://www.tradingview.com/symbols/NYSE-DAL/"},
+"SPX": {"name": "กองทุนดัชนี S&P 500 · เช่น ETF ติดตามดัชนี", "mkt": "US", "price": 6984.58, "date": "14 ธ.ค.", "cur": "", "target": 8638, "tsrc": "ค่าเฉลี่ยเป้า 8 แบงก์", "stat": "เป้าต่ำสุด BofA 7,800 สูงสุด UBS 8,900", "why": "BofA แนะซื้อทั้งดัชนีแทนหุ้นรายตัวในปีที่ผันผวน กระจายความเสี่ยงในตัว", "whyPrice": "ลงจากราว 7,257 ก่อนประชุม Fed เพราะดอกเบี้ยขาขึ้นและความกังวลเรื่องหนี้ลงทุน AI", "risk": "ถ้า Fed ขึ้นดอกเบี้ยมากกว่าที่คาด ตลาดอาจลงอีก กรณีร้ายของ BofA อยู่ที่ 6,600", "src": [["CEO Economy", "https://ceoeconomy.com/article/wall-street-2027-sp500-targets-goldman-jpmorgan-bofa-ubs"], ["CGSI", "https://www.kaohoon.com/news/889167"]], "tv": "https://www.tradingview.com/symbols/SPX/"}
+},
+"lists": {
+"thShort": ["CENTEL", "GPSC", "ICHI", "MINT", "BEM"],
+"thLong": ["CPALL", "KBANK", "KTB", "GULF", "BDMS", "AOT"],
+"usLong": ["GOOGL", "MSFT", "AMZN", "SPX"],
+"usShort": ["NVDA", "DAL"]
+},
+"thLead": "ราคาปิด 14 ธ.ค. 2569 ราคาเป้าหมายใส่เฉพาะตัวที่บทวิเคราะห์ระบุไว้",
+"thNote": "ภาพรวมตลาดไทย: บัวหลวงประเมิน P/E ล่วงหน้าของ SET ที่ 12.8 เท่า ปันผลเฉลี่ย 4.2% และมองว่าถ้าบอนด์ยีลด์ไทยขึ้นอีก 0.25–0.50% ดัชนีอาจลงไปแถว 1,380–1,420",
+"usLead": "ราคาหุ้นรายตัวปิด 11 ธ.ค. 2569 ทั้ง Goldman Sachs และ Morgan Stanley ชอบบริษัทคลาวด์ยักษ์ใหญ่ที่มีเงินสดมาก เพราะมีทุนพอจะลงทุน AI ต่อได้แม้เงินกู้แพงขึ้น",
+"targets": [
+{"t": "SET", "cur": 1450.43, "curL": "1,450", "note": "โบรกเกอร์ 3 แห่งมองว่าหุ้นไทยยังถูกเมื่อเทียบกำไร และการลงทุนรอบใหม่จะช่วย", "rows": [["UBS", 1690], ["บัวหลวง", 1710], ["CLSA", 1735]]},
+{"t": "S&P 500", "cur": 6984.58, "curL": "6,985", "note": "ทุกแบงก์ใหญ่ตั้งเป้าสูงกว่าราคาปัจจุบัน เพราะคาดกำไรบริษัทยังโตราว 15–18%", "rows": [["BofA", 7800], ["JPMorgan", 8200], ["GS / MS", 8700], ["UBS", 8900]]},
+{"t": "ทองคำ", "cur": 3663.59, "curL": "$3,664", "pre": "$", "note": "มองฟื้นช่วงครึ่งหลังปี 2570 หลังดอกเบี้ยหยุดขึ้น", "rows": [["JPM", 4500], ["GS", 4650], ["UBS", 5000], ["MS", 5250]]}
+],
+"tgtNote": "ทุกเป้าเป็นสิ้นปี 2570 · BofA มีกรณีร้าย S&P 500 ที่ 6,600 และ Goldman มีกรณีร้ายราว 5,600 ส่วน JPMorgan คาดทองเฉลี่ยไตรมาส 1/2570 แค่ $3,750",
+"newsLead": "เรื่องใหญ่คือดอกเบี้ยที่ขึ้นต่อทั่วโลก และความกังวลเรื่องเงินลงทุน AI ส่วนน้ำมันเป็นตัวแปรที่เปลี่ยนเร็ว",
+"news": [
+{"h": "Fed ขึ้นดอกเบี้ย 0.25% เป็น 4.00–4.25%", "b": "มติเอกฉันท์ 12–0 เมื่อ 9 ธ.ค. และส่งสัญญาณขึ้นอีกราว 2 ครั้งในปี 2570", "why": "ทำไม: เงินเฟ้อสหรัฐเดือน พ.ย. เฉลี่ย 3.7% ยังห่างเป้า 2% มาก ดอกเบี้ยที่สูงขึ้นทำให้หุ้นที่ราคาแพงและทองถูกขาย", "src": [["Federal Reserve", "https://federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"], ["RoboForex", "https://roboforex.com/beginners/analytics/forex-forecast/gold/xau-usd-gold-weekly-forecast-2026-12-11/"]]},
+{"h": "หุ้นสหรัฐลงต่ออีก 1.15% เมื่อ 14 ธ.ค.", "b": "S&P 500 ปิด 6,984.58 หลังสัปดาห์ก่อนลง 3.2% Nvidia ลงไปต่ำสุดตั้งแต่ พ.ค. 2568 และแบงก์ใหญ่ 8 ใน 10 แห่งลงเกิน 20% จากจุดสูงสุด", "why": "ทำไม: นักลงทุนกังวลว่าบริษัทกู้เงินมาลงทุน AI มากเกินไป ในช่วงที่ดอกเบี้ยแพงขึ้น", "src": [["CGSI", "https://www.kaohoon.com/news/889167"], ["Yahoo Finance", "https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html"]]},
+{"h": "ความกังวลเรื่องหนี้และเงินลงทุน AI", "b": "รัฐเท็กซัสเลื่อนโครงการดาต้าเซ็นเตอร์ AI ราว 18 โครงการ และมีรายงานว่ายอดขายฝั่งธุรกิจของ OpenAI ต่ำกว่าเป้าภายใน 42%", "why": "ทำไมสำคัญ: ถ้าลูกค้า AI รายได้ไม่ตามเป้า บริษัทที่ลงทุนดาต้าเซ็นเตอร์และขายชิปอาจได้ผลตอบแทนช้ากว่าที่ตลาดหวัง", "src": [["Yahoo Finance", "https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html"], ["Stock Analysis", "https://stockanalysis.com/stocks/googl/"]]},
+{"h": "น้ำมันลงแรง แล้วเริ่มกลับขึ้น", "b": "WTI ลงมาใกล้ $77 ต่ำสุดในรอบราว 4 เดือน หุ้นสายการบินสหรัฐพุ่ง 8–15% ในสัปดาห์เดียว แต่ 14 ธ.ค. ขยับขึ้นเล็กน้อยเป็น $77.52", "why": "ทำไม: ตอนแรกตลาดหวังว่าสงครามอิหร่านจะยุติ แต่มีข่าวโจมตีเรือน้ำมันในช่องแคบฮอร์มุซอีกรอบ ราคาจึงกลับขึ้น", "src": [["Yahoo Finance", "https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html"], ["CGSI", "https://www.kaohoon.com/news/889167"]]},
+{"h": "หุ้นไทยรีบาวด์ 1% ปิด 1,450.43", "b": "วันที่ 14 ธ.ค. ต่างชาติและสถาบันซื้อสุทธิ โบรกมองวันนี้แกว่งในกรอบ 1,430–1,470 จุด", "why": "ทำไม: หุ้นอิเล็กทรอนิกส์ฟื้นตามหุ้นเทคต่างประเทศ หุ้นท่องเที่ยวได้น้ำมันถูกและงาน Tomorrowland และหุ้นการเงินได้บอนด์ยีลด์สหรัฐที่ลดลง", "src": [["Hoonsmart", "https://hoonsmart.com/archives/453289"], ["บล.กสิกรไทย", "https://www.businesstoday.co/stock/15/12/2026/133733/"], ["บล.กรุงศรี", "https://www.mitihoon.com/2026/12/15/704752/"]]},
+{"h": "กนง. ยังคงดอกเบี้ยไทยที่ 1.00%", "b": "มติล่าสุด 28 ต.ค. คาด GDP ไทยโต 2.4% ปีนี้ และ 2.1% ปี 2570", "why": "ทำไมไม่ขึ้นตามสหรัฐ: เศรษฐกิจไทยยังโตต่ำกว่าศักยภาพ หนี้ครัวเรือนสูง และสินเชื่อ SME ยังหด ดอกเบี้ยต่ำช่วยพยุงเศรษฐกิจ", "src": [["ธนาคารแห่งประเทศไทย", "https://www.bot.or.th/th/news-and-media/news/mpc/news-20261028-5FWvBPSf.html"]]}
+],
+"gold": {
+"h": "ทองคำ: ระยะสั้นยังเป็นขาลง ระยะยาวแบงก์มองฟื้น",
+"lead": "ทองทำสถิติ $5,594.82 เมื่อ ม.ค. 2569 แล้วลงมาราว 35% จุดต่ำสุดล่าสุด $3,426 เมื่อปลาย พ.ย. วันที่ 14 ธ.ค. ทองล่วงหน้า COMEX ลงอีก 1.45% เป็น $3,689.60",
+"th": ["ทองแท่ง รับซื้อ 59,050 ฿", "ทองแท่ง ขายออก 59,250 ฿", "รูปพรรณ ขายออก 60,050 ฿", "อัปเดต 09:09 น. 15 ธ.ค."],
+"dn": ["Fed ขึ้นดอกเบี้ยแล้ว 2 ครั้งตั้งแต่ ก.ย. ทองไม่มีดอกผล พอดอกเบี้ยเงินฝากและพันธบัตรสูงขึ้น คนจึงย้ายเงินออก", "ดอลลาร์แข็งสุดตั้งแต่ เม.ย. 2568 ทำให้ทองแพงขึ้นสำหรับคนที่ใช้สกุลเงินอื่น", "ผลตอบแทนพันธบัตรสหรัฐหักเงินเฟ้อ 10 ปีขึ้นไป 2.73% ให้ผลตอบแทนแน่นอนกว่าทอง", "ตอนหุ้น AI ถูกเทขาย นักลงทุนขายทองเพื่อหาเงินสด กองทุน ETF ทองขายสุทธิ 20.4 ตันในสัปดาห์ที่ 20 พ.ย."],
+"up": ["ธนาคารกลางทั่วโลกซื้อทอง 321 ตันในไตรมาส 3 เพิ่ม 42% จากไตรมาสก่อน เพราะต้องการลดการถือดอลลาร์", "ความต้องการทองจริงในอินเดียและจีนกลับมาเมื่อราคาถูกลง", "Morgan Stanley เลือกทองเป็นสินค้าโภคภัณฑ์อันดับ 1 ของปี 2570"],
+"tech": "RoboForex มองช่วง 14–18 ธ.ค. ยังเป็นขาลงระยะกลาง จะเปลี่ยนมุมมองถ้าราคาขึ้นเหนือ $3,870",
+"sup": ["แนวรับ $3,600", "$3,501", "$3,426"],
+"res": ["แนวต้าน $3,699", "$3,798", "$3,870"],
+"fc": [["Goldman Sachs", "สิ้นปี 70 $4,650 (ลดจาก $5,400)"], ["JPMorgan", "ไตรมาส 1 เฉลี่ย $3,750 · สิ้นปี 70 $4,500"], ["UBS", "ธ.ค. 70 $5,000"], ["Morgan Stanley", "สิ้นปี 70 $5,250"]],
+"whyUp": "ทำไมแบงก์ยังมองฟื้น: Goldman คาดว่า Fed จะขึ้นดอกเบี้ยถึง มี.ค. 2570 แล้วเริ่มลดช่วงปลายปี เมื่อดอกเบี้ยเริ่มลง ทองมักกลับมาได้รับความสนใจ และธนาคารกลางยังซื้อต่อเนื่อง",
+"src": [["กรุงเทพธุรกิจ (Bloomberg)", "https://bangkokbiznews.com/finance/investment/1264838"], ["ฐานเศรษฐกิจ", "https://www.thansettakij.com/finance/675869"], ["Beinsure", "https://beinsure.com/news/gold-price-forecast-fed-rate-hikes-threaten-recovery/"], ["RoboForex", "https://roboforex.com/beginners/analytics/forex-forecast/gold/xau-usd-gold-weekly-forecast-2026-12-11/"], ["CGSI", "https://www.kaohoon.com/news/889167"]],
+"tv": "https://www.tradingview.com/symbols/XAUUSD/"
+},
+"cal": [
+["15 ธ.ค.", "ดัชนีราคาผู้ผลิตสหรัฐ (PPI) ตลาดคาด 5.9% จาก 6.5% ประชุม ครม. และความเชื่อมั่นผู้บริโภคไทย"],
+["16 ธ.ค.", "ยอดค้าปลีกและ PMI สหรัฐ"],
+["17 ธ.ค.", "ประชุม ECB และ BoE คาดว่าอาจขึ้นดอกเบี้ย 0.25%"],
+["18 ธ.ค.", "ประชุมธนาคารกลางญี่ปุ่น และการปรับน้ำหนัก FTSE"],
+["สัปดาห์นี้", "งบ Micron และการพบกันของทรัมป์กับสี จิ้นผิงที่ G20"]
+],
+"risks": [
+["เงินเฟ้อไม่ลง", "Fed อาจขึ้นดอกเบี้ยมากกว่า 2 ครั้ง ซึ่งกดทั้งหุ้นและทอง เพราะเงินจะไหลไปหาดอกเบี้ยที่สูงขึ้น"],
+["ความกังวล AI ลุกลาม", "หุ้นเทคสหรัฐและหุ้นอิเล็กทรอนิกส์ไทยอย่าง DELTA จะผันผวนหนัก เพราะราคาสะท้อนความหวังเรื่อง AI ไว้มาก"],
+["สงครามตะวันออกกลางยืดเยื้อ", "น้ำมันกลับขึ้น ต้นทุนสายการบินสูง นักท่องเที่ยวลด และเงินเฟ้อกลับมา"],
+["ทรัมป์และสีตกลงกันได้", "ถ้าผ่อนคลายเรื่องการค้าและส่งออกชิป หุ้นอิเล็กทรอนิกส์อย่าง DELTA, HANA, KCE อาจได้ประโยชน์"],
+["บอนด์ยีลด์สหรัฐสูงต่อ", "ยีลด์ 10 ปีราว 4.9% ทำให้ต่างชาติได้ผลตอบแทนดีในสหรัฐอยู่แล้ว เงินจึงไหลเข้าหุ้นไทยได้จำกัด"]
+],
+"sources": [
+["Federal Reserve, แถลงการณ์ 9 ธ.ค. 2569", "https://federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"],
+["ธปท., ผลประชุม กนง. 5/2569", "https://www.bot.or.th/th/news-and-media/news/mpc/news-20261028-5FWvBPSf.html"],
+["CGSI ผ่านข่าวหุ้น, มุมมอง 15 ธ.ค.", "https://www.kaohoon.com/news/889167"],
+["บล.กสิกรไทย ผ่าน Businesstoday, 15 ธ.ค.", "https://www.businesstoday.co/stock/15/12/2026/133733/"],
+["บล.กรุงศรี ผ่านมิติหุ้น, 15 ธ.ค.", "https://www.mitihoon.com/2026/12/15/704752/"],
+["Yahoo Finance, ตลาดสหรัฐ 11 ธ.ค.", "https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html"],
+["Hoonsmart, หุ้นไทย 14 ธ.ค.", "https://hoonsmart.com/archives/453289"],
+["Kaohoon, มุมมองตลาด 15 ธ.ค.", "https://www.kaohooninternational.com/markets/596512"],
+["Kaohoon, ราคาปิด SET100 14 ธ.ค.", "https://www.kaohoon.com/summary/889054"],
+["CLSA, เป้า SET 1,735", "https://www.kaohooninternational.com/markets/595041"],
+["บัวหลวง, เป้า SET 1,710", "https://www.kaohooninternational.com/markets/595756"],
+["UBS, เป้า SET 1,690", "https://www.kaohooninternational.com/markets/594797"],
+["บล.กรุงศรี, GPSC CPALL ICHI", "https://www.kaohoon.com/news/887447"],
+["KKPS, CENTEL MINT", "https://www.kaohoon.com/news/889173"],
+["Morgan Stanley, Outlook 2027", "https://www.morganstanley.com/insights/articles/stock-market-investment-outlook-2027"],
+["MarketScreener, GS และ MS ปี 2027", "https://www.marketscreener.com/news/goldman-sachs-and-morgan-stanley-reveal-their-bets-for-2027-ce785eddd98bf027"],
+["CEO Economy, เป้า S&P 500", "https://ceoeconomy.com/article/wall-street-2027-sp500-targets-goldman-jpmorgan-bofa-ubs"],
+["Stock Analysis, ราคาย้อนหลัง GOOGL", "https://stockanalysis.com/stocks/googl/history/"],
+["Stock Analysis, ราคาย้อนหลัง MSFT", "https://stockanalysis.com/stocks/msft/history/"],
+["Stock Analysis, ราคาย้อนหลัง AMZN", "https://stockanalysis.com/stocks/amzn/history/"],
+["Stock Analysis, ราคาย้อนหลัง NVDA", "https://stockanalysis.com/stocks/nvda/history/"],
+["Trefis, ทำไม Alphabet ร่วง 29 ต.ค.", "https://www.trefis.com/stock/googl/articles/621527/what-sent-alphabet-stock-lower/2026-10-30"],
+["Trefis, ทำไม Nvidia ร่วง 20 พ.ย.", "https://www.trefis.com/stock/nvda/articles/627754/what-sent-nvidia-stock-lower-on-friday/2026-11-23"],
+["กรุงเทพธุรกิจ, ทองโลก 15 ธ.ค.", "https://bangkokbiznews.com/finance/investment/1264838"],
+["ฐานเศรษฐกิจ, ราคาทองไทย 15 ธ.ค.", "https://www.thansettakij.com/finance/675869"],
+["Beinsure, คาดการณ์ทอง", "https://beinsure.com/news/gold-price-forecast-fed-rate-hikes-threaten-recovery/"],
+["RoboForex, เทคนิคทอง 14–18 ธ.ค.", "https://roboforex.com/beginners/analytics/forex-forecast/gold/xau-usd-gold-weekly-forecast-2026-12-11/"]
+],
+"foot": "รวบรวมจากแหล่งข้างต้นเมื่อ 15 ธ.ค. 2569 ตัวเลขทุกตัวมาจากหน้าที่ลิงก์ไว้ ราคา DAL เป็นราคาเก่าวันที่ 27 พ.ย. เพราะเช็คราคาล่าสุดไม่ได้"
+}
+</script>
+
+<!--
+  บันทึกผลงานหุ้นที่แนะนำ (script#trackdata) แยกจากข้อมูลหลัก
+  เพิ่มหุ้นใหม่: ต่อท้าย picks ด้วย date (YYYY-MM-DD วันที่แนะนำ), sym, term, cur, price (ราคาตอนแนะนำ), priceDate
+  อัปเดตทุกวัน: แก้เฉพาะ latest, latestDate และ why ของแต่ละแถว ห้ามแก้ price หรือ date เดิม
+  สรุปจำนวนขึ้นลงและค่าเฉลี่ยคำนวณเองในสคริปต์
+-->
+<script type="application/json" id="trackdata">
+{
+"note": "ราคาตอนแนะนำคือราคาปิดล่าสุดที่ใช้ในวันที่แนะนำ ราคาล่าสุดอัปเดตทุกครั้งที่หน้านี้รีเฟรช เปอร์เซ็นต์ไม่รวมปันผลและค่าธรรมเนียม หุ้นที่เพิ่งแนะนำวันนี้จะยังเป็น 0% จนกว่าจะมีราคาใหม่",
+"picks": [
+{"date": "2026-12-15", "sym": "CPALL", "term": "ระยะยาว", "cur": "฿", "price": 51.25, "priceDate": "14 ธ.ค.", "latest": 51.25, "latestDate": "14 ธ.ค.", "why": "เพิ่งแนะนำวันนี้ ยังไม่มีราคาใหม่"},
+{"date": "2026-12-15", "sym": "CENTEL", "term": "ระยะสั้น", "cur": "฿", "price": 44.9, "priceDate": "14 ธ.ค.", "latest": 44.9, "latestDate": "14 ธ.ค.", "why": "เพิ่งแนะนำวันนี้ ยังไม่มีราคาใหม่"},
+{"date": "2026-12-15", "sym": "BEM", "term": "ระยะสั้นถึงยาว", "cur": "฿", "price": 6.78, "priceDate": "14 ธ.ค.", "latest": 6.78, "latestDate": "14 ธ.ค.", "why": "เพิ่งแนะนำวันนี้ ยังไม่มีราคาใหม่"},
+{"date": "2026-12-15", "sym": "BDMS", "term": "เทรดระยะสั้น", "cur": "฿", "price": 20.8, "priceDate": "14 ธ.ค.", "latest": 20.8, "latestDate": "14 ธ.ค.", "why": "เพิ่งแนะนำวันนี้ ยังไม่มีราคาใหม่"},
+{"date": "2026-12-15", "sym": "GOOGL", "term": "ระยะยาว (แบ่งซื้อ)", "cur": "$", "price": 268.85, "priceDate": "11 ธ.ค.", "latest": 268.85, "latestDate": "11 ธ.ค.", "why": "เพิ่งแนะนำวันนี้ ยังไม่มีราคาใหม่"}
+]
+}
+</script>
+
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>/^https:\/\//.test(u||'');
+const links=a=>(a||[]).filter(x=>okUrl(x[1])).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join('');
+const tv=u=>okUrl(u)?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">กราฟสด TradingView ↗</a>`:'';
+const n=(v,d)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(s,v)=>(s.cur==='$'?'$':'')+n(v,2)+(s.cur==='฿'?' ฿':'');
+const pct=(a,b)=>(b/a-1)*100;
+const sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';
+const cls=v=>v>0.001?'up':(v<-0.001?'dn':'');
+const pill=v=>`<span class="pill ${cls(v)}">${sg(v)}</span>`;
+const det=(t,b,open)=>b?`<details${open?' open':''}><summary>${esc(t)}</summary><div class="dbody">${b}</div></details>`:'';
+const whyD=(w,open)=>{w=String(w||'');const m=w.match(/^(ทำไม[^:]{0,20}):\s*/);return det(m?m[1]:'ทำไม',esc(m?w.slice(m[0].length):w),open)};
+const thM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thD=d=>{const [y,m,dd]=d.split('-').map(Number);return dd+' '+thM[m-1]};
+const S=D.stocks;
+
+$('asof').textContent=D.asof;$('finding').textContent=D.finding;$('fresh').textContent=D.fresh;$('foot').textContent=D.foot;
+
+/* KPI tiles */
+$('kpis').innerHTML=D.kpis.map(k=>`<div class="card kpi"><span class="l">${esc(k.l)}</span><span class="v">${esc(k.v)}</span><span class="pill ${k.dir==='up'?'up':'dn'}">${esc(k.c)}</span><span class="s">${esc(k.s)}</span>${whyD(k.why)}</div>`).join('');
+
+/* today */
+$('todayLead').textContent=D.todayLead;
+$('picks').innerHTML=D.today.map(p=>{const s=S[p.sym]||{};const up=s.target?pct(s.price,s.target):null;const short=/สั้น/.test(p.term);
+return `<article class="card pk"><header><div><div class="sy">${esc(p.sym)}</div><div class="nm">${esc(s.name)}</div></div><span class="badge${short?' s':''}">${esc(p.term)}</span></header>
+<div class="pr"><b>${esc(fmt(s,s.price))}</b><span>ราคาปิด ${esc(s.date)}</span></div>
+${s.target||s.cut?`<div class="pr">${s.target?`<span>เป้า ${esc(fmt(s,s.target))}</span>${pill(up)}`:''}${s.cut?`<span>ตัดขาดทุน ${esc(fmt(s,s.cut))}</span>`:''}</div>`:''}
+<p class="why"><span class="lbl">ทำไมต้องวันนี้</span>${esc(p.whyToday)}</p>
+<div class="rk"><span class="lbl">ความเสี่ยงหลัก</span>${esc(p.risk)}</div>
+<div class="ft"><div class="src">${links(p.src)}</div><div class="btns"><button class="btn dk" data-sym="${esc(p.sym)}">ดูกราฟ</button>${tv(s.tv)}</div></div></article>`}).join('');
+
+/* track record */
+{const T=JSON.parse(document.getElementById('trackdata').textContent);
+ const tdD=d=>{const [y,m,dd]=d.split('-').map(Number);return dd+' '+thM[m-1]+' '+(y+543-2500)};
+ const ps=(T.picks||[]).slice().sort((a,b)=>a.date<b.date?1:-1);const ch=p=>pct(p.price,p.latest);const pf=(p,v)=>(p.cur==='$'?'$':'')+n(v,2)+(p.cur==='฿'?' ฿':'');
+ const upN=ps.filter(p=>ch(p)>0.001).length,dnN=ps.filter(p=>ch(p)<-0.001).length,flat=ps.length-upN-dnN,avg=ps.length?ps.reduce((a,p)=>a+ch(p),0)/ps.length:0;
+ $('trSum').innerHTML=[['แนะนำไปแล้ว',ps.length+' ครั้ง',''],['ขึ้น / ลง / เท่าเดิม',upN+' / '+dnN+' / '+flat,''],['เปลี่ยนเฉลี่ย',sg(avg),cls(avg)]].map(x=>`<div class="card"><span class="l">${x[0]}</span><b class="${x[2]}">${x[1]}</b></div>`).join('');
+ $('trRows').innerHTML=ps.map(p=>`<tr><td><b>${esc(p.sym)}</b><span class="s">${esc(p.term)}</span></td><td class="num">${esc(tdD(p.date))}</td><td class="num">${esc(pf(p,p.price))}<span class="s">ราคาปิด ${esc(p.priceDate)}</span></td><td class="num">${esc(pf(p,p.latest))}<span class="s">ราคาปิด ${esc(p.latestDate)}</span></td><td>${pill(ch(p))}</td><td class="mu">${esc(p.why)}</td></tr>`).join('');
+ $('trNote').textContent=T.note||'';}
+
+/* targets */
+$('tgt').innerHTML=D.targets.map(g=>`<div class="card tg"><h3>${esc(g.t)} <span class="mu" style="font-weight:400">จาก ${esc(g.curL)}</span></h3><p>${esc(g.note)}</p>${g.rows.map(r=>{const u=pct(g.cur,r[1]);return `<div class="tr"><span>${esc(r[0])} <span class="mu">${esc((g.pre||'')+n(r[1],0))}</span></span><div class="tk"><i style="width:${Math.max(0,Math.min(100,u/45*100)).toFixed(1)}%"></i></div><em class="${cls(u)}">${sg(u)}</em></div>`}).join('')}</div>`).join('');
+$('tgtNote').innerHTML=esc(D.tgtNote)+'<br>'+links([["เป้า S&P 500","https://ceoeconomy.com/article/wall-street-2027-sp500-targets-goldman-jpmorgan-bofa-ubs"],["CLSA","https://www.kaohooninternational.com/markets/595041"],["บัวหลวง","https://www.kaohooninternational.com/markets/595756"],["UBS ไทย","https://www.kaohooninternational.com/markets/594797"],["เป้าทอง","https://beinsure.com/news/gold-price-forecast-fed-rate-hikes-threaten-recovery/"],["Morgan Stanley","https://www.morganstanley.com/insights/articles/stock-market-investment-outlook-2027"]]);
+
+/* news */
+$('newsLead').textContent=D.newsLead;
+$('newsList').innerHTML=D.news.map(x=>`<li><b>${esc(x.h)}</b><p>${esc(x.b)}</p>${whyD(x.why)}<div class="src" style="margin-top:4px">${links(x.src)}</div></li>`).join('');
+
+/* watchlists */
+const rowH=sym=>{const s=S[sym];if(!s)return '';const up=s.target?pct(s.price,s.target):null;
+return `<details><summary><span><span class="sy">${esc(sym)}</span><span class="nm">${esc(s.name)}</span></span><span class="p">${esc(fmt(s,s.price))}<small>ปิด ${esc(s.date)}</small></span>${s.target?pill(up):'<span class="pill">ไม่มีเป้า</span>'}</summary>
+<div class="body"><div><span class="lbl">ทำไมถึงน่าสนใจ</span>${esc(s.why)}</div><div><span class="lbl">ทำไมราคาอยู่ตรงนี้</span>${esc(s.whyPrice)}</div><div><span class="lbl">ความเสี่ยงหลัก</span>${esc(s.risk)}</div>
+<div class="full"><div class="src">${s.target?`เป้า ${esc(fmt(s,s.target))} จาก ${esc(s.tsrc||'')} · `:''}${s.stat?esc(s.stat)+' · ':''}${links(s.src)}</div><div class="btns"><button class="btn dk" data-sym="${esc(sym)}">ดูกราฟ</button>${tv(s.tv)}</div></div></div></details>`};
+for(const k of ['thShort','thLong','usLong','usShort'])$(k).innerHTML=(D.lists[k]||[]).map(rowH).join('');
+$('thLead').textContent=D.thLead;$('thNote').textContent=D.thNote;$('usLead').textContent=D.usLead;
+
+/* gold */
+const G=D.gold;$('goldH').textContent=G.h;$('goldLead').textContent=G.lead;
+$('goldTh').innerHTML=G.th.map(x=>`<span>${esc(x)}</span>`).join('');
+$('goldDn').innerHTML=G.dn.map(x=>`<li>${esc(x)}</li>`).join('');$('goldUp').innerHTML=G.up.map(x=>`<li>${esc(x)}</li>`).join('');
+$('goldTech').textContent=G.tech;$('goldSup').innerHTML=G.sup.map(x=>`<span>${esc(x)}</span>`).join('');$('goldRes').innerHTML=G.res.map(x=>`<span>${esc(x)}</span>`).join('');
+$('goldFc').innerHTML=G.fc.map(r=>`<tr><td style="padding-left:0;font-weight:500">${esc(r[0])}</td><td class="mu">${esc(r[1])}</td></tr>`).join('');
+$('goldWhyUp').textContent=String(G.whyUp||'').replace(/^ทำไม[^:]*:\s*/,'');
+$('goldSrc').innerHTML=`<div class="btns" style="margin-bottom:12px">${tv(G.tv)}</div><div class="src">${links(G.src)}</div>`;
+
+$('cal').innerHTML=D.cal.map(c=>`<li><b>${esc(c[0])}</b> ${esc(c[1])}</li>`).join('');
+$('risks').innerHTML=D.risks.map(c=>`<li><b>${esc(c[0])}:</b> ${esc(c[1])}</li>`).join('');
+$('srcList').innerHTML=D.sources.filter(x=>okUrl(x[1])).map(x=>`<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join('');
+
+/* chart */
+const order=[...new Set([...D.today.map(p=>p.sym),...D.lists.usLong,...D.lists.usShort,...D.lists.thShort,...D.lists.thLong])].filter(k=>S[k]);
+const grpOf=k=>D.today.some(p=>p.sym===k)?'วันนี้':(S[k].mkt==='US'?'สหรัฐ':'ไทย');
+let last='';$('chips').innerHTML=order.map(k=>{const g=grpOf(k);const h=g!==last?`<span class="g">${g}</span>`:'';last=g;return h+`<button class="chip" data-sym="${esc(k)}" aria-pressed="false">${esc(k)}</button>`}).join('');
+let cur=S[D.defaultSym]?D.defaultSym:order[0],range=999;
+const svg=$('svg'),NS='http://www.w3.org/2000/svg';
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+
+function side(s,pts){
+ let st=[];
+ if(pts&&pts.length>1){const a=pts[0][1],b=pts[pts.length-1][1],hi=Math.max(...pts.map(p=>p[1])),lo=Math.min(...pts.map(p=>p[1]));
+  st=[['เปลี่ยนในช่วงนี้',`<span class="${cls(pct(a,b))}">${sg(pct(a,b))}</span>`],['สูงสุดช่วงนี้',esc(fmt(s,hi))],['ต่ำสุดช่วงนี้',esc(fmt(s,lo))]];}
+ if(s.target)st.push(['ห่างจากเป้า',`<span class="${cls(pct(s.price,s.target))}">${sg(pct(s.price,s.target))}</span>`]);
+ if(s.cut)st.push(['จุดตัดขาดทุน',esc(fmt(s,s.cut))]);
+ if(st.length<2)st.push(['ราคาปิด',esc(s.date)]);
+ $('cStats').innerHTML=st.slice(0,4).map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
+ const notes=(s.notes||[]).filter(nn=>!pts||pts.some(p=>p[0]===nn[0]));
+ $('cWhy').innerHTML=det('ทำไมราคาเป็นแบบนี้',esc(s.whyPrice)+(notes.length?`<ol>${notes.map(x=>`<li><b style="color:var(--ink)">${esc(thD(x[0]))}</b> ${esc(x[1])}</li>`).join('')}</ol>`:''),true)+det('ทำไมถึงน่าสนใจ',esc(s.why))+det('ความเสี่ยงหลัก',esc(s.risk));
+ $('cSrc').innerHTML=`<div class="btns">${tv(s.tv)}</div><div class="src" style="margin-top:12px">${links(s.src)}</div>`;
+}
+
+function draw(){
+ const s=S[cur];if(!s)return;
+ $('cSym').textContent=cur;$('cName').textContent=s.name;$('cPx').textContent=fmt(s,s.price);
+ const all=(s.pts||[]).slice().sort((a,b)=>a[0]<b[0]?-1:1);
+ const pts=all.length?all.slice(-range):null;
+ $('rbs').style.display=all.length?'':'none';
+ const W=svg.clientWidth||600,H=svg.clientHeight||300;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
+ if(pts&&pts.length>1){
+  const a=pts[0][1],b=pts[pts.length-1][1];$('cChg').innerHTML=`${pill(pct(a,b))} <span class="mu" style="font-size:13px">ตั้งแต่ ${esc(thD(pts[0][0]))} · ราคาปิด ${esc(s.date)}</span>`;
+  const L=8,R=52,T=12,B=28,vals=pts.map(p=>p[1]);let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;
+  const x=i=>L+(W-L-R)*i/(pts.length-1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=y(v);svg.append(el('line',{x1:L,x2:W-R,y1:yy,y2:yy,style:'stroke:var(--ln2)'}));const t=el('text',{x:W-R+8,y:yy+4});t.textContent=n(v,v>=1000?0:(v<20?2:0));svg.append(t)}
+  const step=Math.max(1,Math.ceil(pts.length/(W<500?3:6)));
+  pts.forEach((p,i)=>{if(i%step===0){const t=el('text',{x:x(i),y:H-6,'text-anchor':i===0?'start':'middle'});t.textContent=thD(p[0]);svg.append(t)}});
+  let d='';pts.forEach((p,i)=>d+=(i?'L':'M')+x(i).toFixed(1)+' '+y(p[1]).toFixed(1));
+  svg.append(el('path',{d:d+`L${x(pts.length-1)} ${H-B}L${L} ${H-B}Z`,style:'fill:var(--ar)'}));
+  svg.append(el('path',{d,fill:'none',style:'stroke:var(--ink)','stroke-width':1.75,'stroke-linejoin':'round'}));
+  let k=0;(s.notes||[]).forEach(nn=>{const i=pts.findIndex(p=>p[0]===nn[0]);if(i<0)return;k++;const cx=x(i),cy=y(pts[i][1]);
+   svg.append(el('circle',{cx,cy,r:9,style:'fill:var(--card);stroke:var(--ink)','stroke-width':1.5}));const t=el('text',{x:cx,y:cy+4,'text-anchor':'middle',style:'fill:var(--ink);font-weight:600;font-size:11px'});t.textContent=k;svg.append(t)});
+  const g=el('g',{style:'display:none'});const vl=el('line',{y1:T,y2:H-B,style:'stroke:var(--fa)','stroke-dasharray':'3 3'});const dot=el('circle',{r:4.5,style:'fill:var(--ink)'});g.append(vl,dot);svg.append(g);
+  const mv=e=>{const r=svg.getBoundingClientRect();const px=(e.clientX-r.left)*W/r.width;let i=Math.round((px-L)/(W-L-R)*(pts.length-1));i=Math.max(0,Math.min(pts.length-1,i));
+   g.style.display='';vl.setAttribute('x1',x(i));vl.setAttribute('x2',x(i));dot.setAttribute('cx',x(i));dot.setAttribute('cy',y(pts[i][1]));
+   const nt=(s.notes||[]).find(nn=>nn[0]===pts[i][0]);$('tip').textContent=`${thD(pts[i][0])}: ${fmt(s,pts[i][1])}`+(nt?` · ${nt[1]}`:'')};
+  svg.onpointermove=mv;svg.onpointerdown=mv;svg.onpointerleave=()=>{g.style.display='none'};
+  $('tip').textContent='แตะหรือชี้บนกราฟเพื่อดูราคาแต่ละวัน วงกลมที่มีตัวเลขคือวันที่มีเหตุการณ์สำคัญ';
+ }else{
+  $('cChg').innerHTML=`<span class="mu" style="font-size:13px">ราคาปิด ${esc(s.date)}</span>`;
+  const lo0=Math.min(s.price,s.cut||s.price,s.target||s.price),hi0=Math.max(s.price,s.target||s.price);
+  const lo=lo0-(hi0-lo0||s.price*.1)*.25,hi=hi0+(hi0-lo0||s.price*.1)*.25;const P=v=>((v-lo)/(hi-lo)*100).toFixed(1);
+  const fo=el('foreignObject',{x:0,y:0,width:W,height:H});
+  const div=document.createElement('div');div.style.cssText='height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 48px 0 40px';
+  div.innerHTML=`<div style="font-size:13px;color:var(--mu)">ราคาปิด ${esc(s.date)} เทียบกับ${s.target?'เป้าของ '+esc(s.tsrc):'ราคาที่มี'}</div>
+  <div class="gauge"><div class="bar0"></div>${s.target?`<div class="fill" style="left:${P(Math.min(s.price,s.target))}%;width:${Math.abs(P(s.target)-P(s.price)).toFixed(1)}%"></div>`:''}
+  <div class="m p" style="left:${P(s.price)}%">ราคา ${esc(fmt(s,s.price))}<i></i></div>
+  ${s.target?`<div class="m t" style="left:${P(s.target)}%">เป้า ${esc(fmt(s,s.target))}<i></i></div>`:''}
+  ${s.cut?`<div class="m c" style="left:${P(s.cut)}%">ตัดขาดทุน ${esc(fmt(s,s.cut))}</div>`:''}</div>
+  <p style="font-size:13px;color:var(--mu);margin:16px 0 0">${s.mkt==='TH'?'ยังไม่มีราคาย้อนหลังล่าสุดที่เช็คได้สำหรับหุ้นไทย จึงแสดงราคาเทียบเป้าแทน ดูกราฟเต็มได้ที่ปุ่ม TradingView':'ไม่มีราคาย้อนหลังล่าสุดที่เช็คได้สำหรับตัวนี้ จึงแสดงราคาเทียบเป้าแทน ดูกราฟเต็มได้ที่ปุ่ม TradingView'}</p>`;
+  fo.append(div);svg.append(fo);svg.onpointermove=svg.onpointerdown=svg.onpointerleave=null;$('tip').textContent='';
+ }
+ side(s,pts);
+ for(const c of document.querySelectorAll('.chip'))c.setAttribute('aria-pressed',c.dataset.sym===cur);
+ for(const c of document.querySelectorAll('.rb'))c.setAttribute('aria-pressed',+c.dataset.r===range);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sym]');if(b&&S[b.dataset.sym]){cur=b.dataset.sym;draw();
+ const ch=document.querySelector(`.chip[data-sym="${CSS.escape(cur)}"]`);if(ch)ch.scrollIntoView({block:'nearest',inline:'center'});
+ if(!b.classList.contains('chip'))$('chart').scrollIntoView({block:'start'});}
+ const r=e.target.closest('.rb');if(r){range=+r.dataset.r;draw()}});
+const ro=new ResizeObserver(()=>draw());ro.observe(svg);
+draw();
+}
+</script>
+</body>
+</html>
